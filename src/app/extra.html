@@ -1,0 +1,13 @@
+<style>
+#act{grid-template-columns:repeat(3,minmax(0,1fr))}#act .sub{font-size:14px;padding:0 4px}#act:has(#install[hidden]){grid-template-columns:1fr 1fr}#install{background:#ffd43b}
+@media (max-height:460px) and (min-width:600px){#act,#act:has(#install[hidden]){grid-template-columns:2fr 1fr 1fr 1fr!important}}
+#howto ol{margin:0;padding-left:1.4em;font-size:15px;line-height:1.55}#howto ol li{display:list-item}#hin{background:#ffd43b;border-radius:12px;padding:10px;font-weight:900}#ver{text-align:center}
+</style>
+<div class="ui mid" id="howto" hidden><div class="card">
+  <h2 style="font-size:26px">ホーム画面に追加</h2>
+  <p class="how" id="hin">いまは別のアプリの中で開いています。先にSafariかChromeでこのページを開き直してください。</p>
+  <ol id="hios"><li>Safariでこのページを開く</li><li>画面の下の「…」を押して「共有」を選ぶ（「…」がなければ、四角から上向きの矢印のボタン）</li><li>出てきた一覧を下へ動かす。見つからなければ「その他」も開く</li><li>「ホーム画面に追加」を押して「追加」</li></ol>
+  <ol id="hand"><li>Chromeでこのページを開く</li><li>右上のメニュー（点が3つ）を押す</li><li>「ホーム画面に追加」または「アプリをインストール」を選ぶ</li></ol>
+  <p class="how">追加したアイコンから一度開いておくと、電波がなくても遊べます。</p>
+  <button class="go" id="howclose">わかった</button>
+</div></div>
