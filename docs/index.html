@@ -390,10 +390,10 @@ const build=(C,ci)=>{
   const put=(curve,ny,f)=>{segs.push(Object.assign({i:segs.length,curve,y1:y,y2:ny,s:[],g:null,p:null,X:0,Y:0,q:0,clip:0},f));y=ny};
   const eI=(a,b,p)=>a+(b-a)*p*p,eO=(a,b,p)=>a+(b-a)*(.5-Math.cos(p*Math.PI)/2);
   const tot=C.road_.reduce((a,r)=>a+(+r[4]||0),0);
-  // 踏切は、まっすぐで平らな区間をコースの中ほどに差し込む
-  const rd=C.road_.slice();let at=Math.round(rd.length/2);while(typeof rd[at-1]=='string')at++;rd.splice(at,0,'X');
+  // 踏切は、まっすぐで平らな区間を1周に2か所差し込む
+  const rd=C.road_.slice();C.xs=[];for(const f of[.78,.3]){let at=Math.round(rd.length*f);while(typeof rd[at-1]=='string')at++;rd.splice(at,0,'X')}
   rd.forEach((r,ri)=>{const y0=y;
-    if(r=='X'){for(let j=0;j<44;j++)put(0,y0,{xr:j>16?2:1,x:j==27?1:j==28?2:j>28&&j<33?j-26:0});C.xd=(segs.length-16)*SL;return}
+    if(r=='X'){for(let j=0;j<44;j++)put(0,y0,{xr:j>16?2:1,xi:C.xs.length,x:j==27?1:j==28?2:j>28&&j<33?j-26:0});C.xs.push((segs.length-16)*SL);return}
     if(r=='J'){for(let j=1;j<=10;j++)put(0,y0+540*Math.pow(j/10,1.6),{r:1});put(0,y0,{r:2});return}
     if(r=='W'){for(let j=1;j<=64;j++)put(0,y0+190*(1-Math.cos(j/16*Math.PI*2)),{w:1});return}
     const[a,h,l,cu,hi]=r,y1=y0+(ri==rd.length-1?-tot:hi)*SL,n=a+h+l;
@@ -439,15 +439,17 @@ const near=c=>Math.abs(c.d-P.d)<9000;
 const topOf=c=>c.vm*(c.boost>0?1.32:1)*(c.wet>0?.55:1)*(c.small>0?.7:1)*(c.big>0?1.08:1)*(c.spin>0?.2:1);
 
 // 踏切：0=開いている 1=警報中 2=閉まっている。止まりきれない距離なら警報中は通り抜けられる
-const XT=15.4,TL=21000;
-const cross=()=>{const t=anim%XT;return{t,st:t<9?0:t<11.6?1:2,bar:t<9?clamp(1-t/.6,0,1):clamp((t-9.6)/1.2,0,1),tr:t>10.9?-14000+(t-10.9)*11000:null}};
-const wait=(c,dt)=>{const X=cross();if(!X.st){c.hold=0;return}
-  const rel=mod(C.xd-c.d,C.L);if(rel>C.L-1300){c.v=Math.max(c.v,c.vm*.6);return}
+// XO=開いている秒数。短くするほど引っかかりやすい。2か所の踏切は時間をずらす
+const XO=3.8,XT=XO+6.4,TL=21000;
+const cross=i=>{const t=(anim+i*4.3)%XT,w=t-XO;return{t,st:w<0?0:w<2.6?1:2,bar:w<0?clamp(1-t/.6,0,1):clamp((w-.6)/1.2,0,1),tr:w>1.9?-14000+(w-1.9)*11000:null}};
+const nextX=d=>{let b=0,m=1e9;C.xs.forEach((x,i)=>{const z=mod(x-d+1300,C.L);if(z<m){m=z;b=i}});return[b,m-1300]};
+const wait=(c,dt)=>{const[xi,rel]=nextX(c.d),X=cross(xi);if(!X.st){c.hold=0;return}
+  if(rel<0){c.v=Math.max(c.v,c.vm*.6);return}
   let gap=rel-450;for(const o of cars)if(o!=c&&o.hold&&Math.abs(o.x-c.x)<wid(o)+wid(c)){const e=mod(o.d-c.d,C.L);if(e>0&&e<rel)gap=Math.min(gap,e-CLEN-40)}
   const a=c.vm*2;if(!c.hold){if(gap>c.v*c.v/(2*a)*1.1+80)return;if(X.st==1&&c.v>Math.sqrt(2*a*Math.max(0,gap))*1.12)return;c.hold=1;if(c==P&&mode=='race')say('電車がとおります',2.4)}
   c.v=Math.min(c.v,Math.sqrt(2*a*Math.max(0,gap)),Math.max(0,gap)/dt)};
 let bell=-1;
-const ring=()=>{const X=cross(),z=mod(C.xd-P.d+3000,C.L)-3000;if(!X.st||mode!='race'||z>16000*PV.r+5000){bell=-1;return}
+const ring=()=>{const[xi,z]=nextX(P.d),X=cross(xi);if(!X.st||mode!='race'||z>16000*PV.r+5000){bell=-1;return}
   const k=Math.floor(X.t/.36);if(k!=bell){bell=k;beep(k%2?700:590,.3);if(X.tr>-7000&&X.tr<TL+7000)beep(k%2?82:66,.3)}};
 
 // 攻撃を受ける
@@ -535,7 +537,7 @@ const step=dt=>{
   shake=Math.max(0,shake-dt);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=7*dt;p.l-=dt}parts=parts.filter(p=>p.l>0)};
 
-const bkey=()=>[store.course,store.diff,store.veh,'x'].join('-');
+const bkey=()=>[store.course,store.diff,store.veh,'x2'].join('-');
 const finish=()=>{
   mode='done';const o=order(),r=o.indexOf(P)+1,k=bkey(),b=store.best[k],nw=!b||P.f<b;
   P.vm*=.8;if(nw){store.best[k]=P.f;save()}
@@ -567,9 +569,9 @@ const drawCar=(c,x,y,sc,clip,a)=>{const V=VEH[c.veh],k=3.3*c.sz*sc,w=V.w*k,h=V.h
     if(c.wet>0)for(let i=0;i<5;i++){const t=(anim*1.6+i*.2)%1;ball(g,'#3fb1ff',x+(i-2)*w*.19,by-h*(.85-t*.8),6*k,10*k)}}};
 const one=(o,s,a)=>{const t=mod(o.d,SL)/SL,qq=lerp(s.q,s.q2,t),x=lerp(s.X,s.X2,t)+o.x*RW*qq,y=lerp(s.Y,s.Y2,t);
   if(o.vm)drawCar(o,x,y,qq,s.clip,a);else if(o.to!=null){if(y<=s.clip+2)ball(g,'#0004',x,y,190*qq,40*qq);spr(IT.water.c,x,y-(180+Math.abs(Math.sin(anim*9))*160)*qq,430*qq,s.clip,a)}else spr(IT.banana.c,x,y+20*qq,400*qq,s.clip,a)};
-const train=(s,a)=>{const X=cross();if(X.tr==null||s.Y>s.clip+4||s.z<pZ*.3)return;const w=4200*s.q;
+const train=(s,a)=>{const X=cross(s.xi);if(X.tr==null||s.Y>s.clip+4||s.z<pZ*.3)return;const w=4200*s.q;
   for(let i=0;i<5;i++){const x=X.tr-2100-i*4200,f=clamp((13500-Math.abs(x))/2500,0,1);if(f>0)spr(C.train[i==0?1:i==4?2:0],s.X+x*s.q,s.Y,w+1,H*3,a*f)}};
-const bars=(s,a)=>{const X=cross(),q=s.q,k=X.st?1+(Math.floor(X.t/.36)%2):0;if(s.Y>s.clip+4)return;
+const bars=(s,a)=>{const X=cross(s.xi),q=s.q,k=X.st?1+(Math.floor(X.t/.36)%2):0;if(s.Y>s.clip+4)return;
   for(const o of[-1,1]){const x=s.X+o*1.3*RW*q,y=s.Y,L=1.26*RW*q,an=(1-X.bar)*1.35;spr(xpost[k],x,y,620*q,s.clip,a);
     g.save();g.globalAlpha=a;g.translate(x,y-330*q);g.scale(-o,1);g.rotate(-an);const h=Math.max(2,64*q);for(let i=0;i<9;i++){g.fillStyle=i%2?'#14161c':'#ffd400';g.fillRect(L*i/9,-h/2,L/9+1,h)}ball(g,'#ff3b30',L*.97,0,h*.6);g.restore()}};
 const draw=()=>{
@@ -691,7 +693,7 @@ if(hot&&hot.snapshot)hot.snapshot(()=>['race','count','paused'].includes(mode)?{
 if(hot&&hot.ready)hot.ready(begin);else begin(hot&&hot.data);
 }
 </script>
-<script>window.APP_VERSION="2026.12.29-bfa33"</script>
+<script>window.APP_VERSION="2026.12.29-b6532"</script>
 <script src="pwa.js"></script>
 </body>
 </html>
