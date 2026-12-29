@@ -132,7 +132,7 @@ h1,h2{font:400 36px/1.05 "Dela Gothic One","Zen Kaku Gothic New",sans-serif;marg
 </div>
 <div class="ui mid" id="how" hidden><div class="card">
   <h2>遊び方</h2>
-  <p class="how">アクセルは自動。左右ボタンでハンドル。プレゼント箱を取るとアイテムが出て、右のボタンで使えます。オレンジの台や坂の頂上でジャンプし、長く飛ぶと着地で加速。青い床と、前の車の真後ろでも加速します。</p>
+  <p class="how">アクセルは自動。左右ボタンでハンドル。プレゼント箱を取るとアイテムが出て、右のボタンで使えます。オレンジの台や坂の頂上でジャンプし、長く飛ぶと着地で加速。青い床と、前の車の真後ろでも加速します。踏切が鳴ったら、電車が通りすぎるまで全員ストップ。</p>
   <ul id="items"></ul>
   <button class="go" id="hclose">とじる</button>
   <p class="cap" id="ver"></p>
@@ -363,6 +363,23 @@ const IT={
  big:{n:'でかでか薬',d:'巨大化。ぶつかった車をはじく',f:flask('#f2701d','#ffd0a0',1)},
  guard:{n:'バリア',d:'攻撃を1回ふせぐ',f:c=>{c.fillStyle='#0b9c8a';c.beginPath();c.moveTo(50,4);c.quadraticCurveTo(70,18,90,18);c.quadraticCurveTo(92,72,50,98);c.quadraticCurveTo(8,72,10,18);c.quadraticCurveTo(30,18,50,4);c.fill();c.fillStyle='#5fe3cf';c.beginPath();c.moveTo(50,16);c.quadraticCurveTo(34,27,20,28);c.quadraticCurveTo(22,68,50,86);c.fill();ln(c,'#fff',9,32,50,46,64,70,36)}}};
 for(const k in IT)IT[k].c=mk(100,102,IT[k].f);
+add('xsign',150,250,820,.12,c=>{box(c,'#5a5f6b',70,120,10,130);poly(c,'#14161c',75,2,148,75,75,148,2,75);poly(c,'#ffd400',75,12,138,75,75,138,12,75);box(c,'#14161c',42,58,66,40,8);box(c,'#ffd400',50,65,22,15,2);box(c,'#ffd400',78,65,22,15,2);ball(c,'#14161c',57,100,7);ball(c,'#14161c',93,100,7);box(c,'#14161c',32,108,86,5)});
+const xpost=[0,1,2].map(k=>mk(150,330,c=>{box(c,'#3a3d49',67,40,16,290);for(let i=0;i<5;i++)box(c,'#ffd400',67,70+i*54,16,27);
+  c.save();c.translate(75,48);for(const a of[.62,-.62]){c.save();c.rotate(a);box(c,'#14161c',-72,-12,144,24,4);box(c,'#ffd400',-68,-9,136,18,3);box(c,'#14161c',-26,-9,20,18);box(c,'#14161c',22,-9,20,18);c.restore()}c.restore();
+  box(c,'#14161c',12,112,126,44,12);for(const[i,x]of[[1,38],[2,112]]){if(k==i)ball(c,'#ff3b3066',x,134,34);ball(c,k==i?'#ff3b30':'#5e1a1c',x,134,17);if(k==i)ball(c,'#ffd0c8',x-5,129,6)}
+  box(c,'#5a5f6b',48,250,54,80,6)}));
+// 電車（横向き）。先頭・中間・最後尾
+const trainArt=(col,k)=>mk(860,270,c=>{const d=mix(col,'#14161c',.35);
+  for(const x of[120,200,620,700]){ball(c,'#2b2d36',x+20,238,30);ball(c,'#8b93a3',x+20,238,14)}box(c,'#3a3d49',90,206,680,26,6);
+  c.save();if(k==2){c.translate(860,0);c.scale(-1,1)}
+  c.fillStyle='#e9edf2';c.beginPath();if(k){c.moveTo(6,20);c.lineTo(740,20);c.quadraticCurveTo(812,24,836,110);c.quadraticCurveTo(856,170,850,214);c.lineTo(6,214)}else c.rect(6,20,848,194);c.fill();c.save();c.clip();
+  box(c,'#c3cad4',0,196,860,20);box(c,col,0,148,860,34);box(c,d,0,182,860,7);box(c,col,0,20,860,14);if(k)poly(c,col,770,20,860,20,860,148,820,148);
+  c.restore();if(k){poly(c,'#1d2836',752,48,786,48,822,118,752,118);poly(c,'#6d93b3',758,54,772,54,800,112,786,112);ball(c,'#fff3b0',836,164,11)}
+  c.restore();
+  const sk=['#f2bd92','#e0a273','#ffd2ad'],hr=['#3a2a24','#14161c','#8a5230'],sh=['#e6212b','#1672e8','#12a56a','#ffc400','#f277a8'];
+  for(let i=0;i<6;i++){const x=(k==1?26:k==2?120:36)+i*118;if(i==1||i==4){box(c,'#aeb6c2',x-4,44,88,164,5);box(c,'#dfe4ea',x,48,38,158,3);box(c,'#dfe4ea',x+42,48,38,158,3);box(c,'#2b3f55',x+6,58,26,58,4);box(c,'#2b3f55',x+48,58,26,58,4);box(c,col,x,148,80,34)}
+    else{box(c,'#2b3f55',x-6,52,94,72,8);box(c,'#ffeeb5',x-1,57,84,62,5);const n=(i+k)%3;ball(c,sh[(i+k*2)%5],x+24,122,18,16);ball(c,hr[n],x+24,88,15);ball(c,sk[n],x+24,93,12);if(i%2){ball(c,sh[(i+3)%5],x+60,122,16,16);ball(c,hr[(n+1)%3],x+60,92,13);ball(c,sk[(n+1)%3],x+60,96,10)}box(c,'#ffeeb500',x,119,80,5);box(c,'#e9edf2',x-6,124,94,16)}}
+  if(!k){ln(c,'#5a5f6b',5,380,20,420,2,460,20);ln(c,'#5a5f6b',5,384,2,456,2)}});
 add('gift',120,130,560,0,c=>{ball(c,'#00000030',60,122,48,7);box(c,'#12b5a6',12,36,96,84,8);box(c,'#0b8d82',74,36,34,84,8);box(c,'#fff',50,36,20,84);box(c,'#38d6c5',6,26,108,24,6);box(c,'#fff',50,26,20,24);c.strokeStyle='#ffd43b';c.lineWidth=9;c.beginPath();c.ellipse(42,16,16,9,.4,0,7);c.stroke();c.beginPath();c.ellipse(78,16,16,9,-.4,0,7);c.stroke();ball(c,'#ffb300',60,22,8)});
 const WT={turbo:[1,3,2],triple:[0,1,3],banana:[4,2,.4],water:[.8,3,1.4],small:[0,.7,1.8],big:[0,1,2],guard:[3,1,.4]};
 const roll=(rk,cpu)=>{const b=rk<3?0:rk<6?1:2,e=store.diff==0,ks=Object.keys(WT),w=ks.map(k=>WT[k][b]*(cpu&&k=='small'?(e?0:.35):cpu&&k=='water'&&e?.35:1));let r=Math.random()*w.reduce((a,v)=>a+v,0);for(let i=0;i<ks.length;i++)if((r-=w[i])<=0)return ks[i];return'turbo'};
@@ -373,20 +390,24 @@ const build=(C,ci)=>{
   const put=(curve,ny,f)=>{segs.push(Object.assign({i:segs.length,curve,y1:y,y2:ny,s:[],g:null,p:null,X:0,Y:0,q:0,clip:0},f));y=ny};
   const eI=(a,b,p)=>a+(b-a)*p*p,eO=(a,b,p)=>a+(b-a)*(.5-Math.cos(p*Math.PI)/2);
   const tot=C.road_.reduce((a,r)=>a+(+r[4]||0),0);
-  C.road_.forEach((r,ri)=>{const y0=y;
+  // 踏切は、まっすぐで平らな区間をコースの中ほどに差し込む
+  const rd=C.road_.slice();let at=Math.round(rd.length/2);while(typeof rd[at-1]=='string')at++;rd.splice(at,0,'X');
+  rd.forEach((r,ri)=>{const y0=y;
+    if(r=='X'){for(let j=0;j<44;j++)put(0,y0,{xr:j>16?2:1,x:j==27?1:j==28?2:j>28&&j<33?j-26:0});C.xd=(segs.length-16)*SL;return}
     if(r=='J'){for(let j=1;j<=10;j++)put(0,y0+540*Math.pow(j/10,1.6),{r:1});put(0,y0,{r:2});return}
     if(r=='W'){for(let j=1;j<=64;j++)put(0,y0+190*(1-Math.cos(j/16*Math.PI*2)),{w:1});return}
-    const[a,h,l,cu,hi]=r,y1=y0+(ri==C.road_.length-1?-tot:hi)*SL,n=a+h+l;
+    const[a,h,l,cu,hi]=r,y1=y0+(ri==rd.length-1?-tot:hi)*SL,n=a+h+l;
     for(let j=0;j<n;j++)put(j<a?eI(0,cu,j/a):j<a+h?cu:eO(cu,0,(j-a-h)/l),eO(y0,y1,(j+1)/n))});
   const N=segs.length;let lg=-60,lp=0;
-  segs.forEach((s,i)=>{if(i>8&&i<N-4)C.deco(i,s.s);
-    const f=segs[(i+34)%N].curve;if(Math.abs(f)>=3.8&&i%8==0&&i>8)s.s=[[f>0?'arR':'arL',f>0?-1.35:1.35]];
-    const free=!s.r&&!s.w&&!segs[(i+12)%N].r&&!segs[(i+N-6)%N].r;
+  segs.forEach((s,i)=>{if(i>8&&i<N-4&&s.xr!=2)C.deco(i,s.s);if(s.xr&&!segs[i-1].xr)s.s=[['xsign',-1.4],['xsign',1.4]];
+    const f=segs[(i+34)%N].curve;if(Math.abs(f)>=3.8&&i%8==0&&i>8&&!s.xr)s.s=[[f>0?'arR':'arL',f>0?-1.35:1.35]];
+    const free=!s.r&&!s.w&&!s.xr&&!segs[(i+6)%N].xr&&!segs[(i+12)%N].r&&!segs[(i+N-6)%N].r;
     if(i>50&&i<N-20&&free&&i-lg>=150){s.g=[0,0,0,0];lg=i}
     else if(i>120&&i<N-20&&free&&i-lg>60&&i-lp>300&&Math.abs(s.curve)<1){const x=(rnd()*3|0)*.6-.6;for(let j=0;j<5;j++)segs[i+j].p=x;lp=i}});
   segs[2].s=[['gate',0]];
   const tab=c=>Array.from({length:FOGN+1},(_,i)=>mix(c,C.fog,i/FOGN));
   C.T={gr:C.gr.map(tab),road:C.road.map(tab),rum:C.rum.map(tab),lane:tab(C.lane),sea:C.sea&&C.sea.map(tab),foam:tab('#ffffff'),ramp:['#ff7a1a','#ffd43b'].map(tab),dash:['#00c2ff','#e6fdff'].map(tab)};
+  C.train=[0,1,2].map(k=>trainArt(['#1672e8','#c22a5b','#12a56a','#f26a1b','#e6212b','#7b3ff2'][ci],k));
   C.farC=mk(BW,BH,C.far);C.nearC=mk(BW,BH,C.near);
   C.segs=segs;C.N=N;C.L=N*SL};
 COURSES.forEach(build);
@@ -417,6 +438,18 @@ const wid=c=>VEH[c.veh].w*3.3*.8*c.sz/RW/2;
 const near=c=>Math.abs(c.d-P.d)<9000;
 const topOf=c=>c.vm*(c.boost>0?1.32:1)*(c.wet>0?.55:1)*(c.small>0?.7:1)*(c.big>0?1.08:1)*(c.spin>0?.2:1);
 
+// 踏切：0=開いている 1=警報中 2=閉まっている。止まりきれない距離なら警報中は通り抜けられる
+const XT=15.4,TL=21000;
+const cross=()=>{const t=anim%XT;return{t,st:t<9?0:t<11.6?1:2,bar:t<9?clamp(1-t/.6,0,1):clamp((t-9.6)/1.2,0,1),tr:t>10.9?-14000+(t-10.9)*11000:null}};
+const wait=(c,dt)=>{const X=cross();if(!X.st){c.hold=0;return}
+  const rel=mod(C.xd-c.d,C.L);if(rel>C.L-1300){c.v=Math.max(c.v,c.vm*.6);return}
+  let gap=rel-450;for(const o of cars)if(o!=c&&o.hold&&Math.abs(o.x-c.x)<wid(o)+wid(c)){const e=mod(o.d-c.d,C.L);if(e>0&&e<rel)gap=Math.min(gap,e-CLEN-40)}
+  const a=c.vm*2;if(!c.hold){if(gap>c.v*c.v/(2*a)*1.1+80)return;if(X.st==1&&c.v>Math.sqrt(2*a*Math.max(0,gap))*1.12)return;c.hold=1;if(c==P&&mode=='race')say('電車がとおります',2.4)}
+  c.v=Math.min(c.v,Math.sqrt(2*a*Math.max(0,gap)),Math.max(0,gap)/dt)};
+let bell=-1;
+const ring=()=>{const X=cross(),z=mod(C.xd-P.d+3000,C.L)-3000;if(!X.st||mode!='race'||z>16000*PV.r+5000){bell=-1;return}
+  const k=Math.floor(X.t/.36);if(k!=bell){bell=k;beep(k%2?700:590,.3);if(X.tr>-7000&&X.tr<TL+7000)beep(k%2?82:66,.3)}};
+
 // 攻撃を受ける
 const strike=(c,k)=>{if(c.inv>0||c.big>0||c.f)return false;
   if(c.guard>0){c.guard=0;c.inv=1;if(c==P){say('ガード！',.8);beep(1000,.2)}return false}
@@ -441,7 +474,7 @@ const fly=(c,dt)=>{const g0=ground(c.d),G=9800*PV.r*(C.grav||1)*(VEH[c.veh].g||1
     if(a>.4&&c==P&&mode=='race'){thud();shake=Math.min(.25,a*.12);spark(C.gr[1],10);c.sq=.18;if(a>.65&&!c.spin){c.boost=Math.max(c.boost,.7);say('ナイスジャンプ！',.8);beep(990,.15)}}}
   else c.air+=dt;c.g=g0};
 const common=(c,dt,old)=>{
-  for(const k of['boost','spin','wet','small','big','guard','inv','hit'])c[k]=Math.max(0,c[k]-dt);
+  for(const k of['boost','spin','wet','small','big','guard','inv','hit'])if(k!='boost'||!c.hold)c[k]=Math.max(0,c[k]-dt);
   c.sz+=((c.big>0?1.65:c.small>0?.5:1)-c.sz)*Math.min(1,dt*7);
   fly(c,dt);const low=c.y-c.g<420;
   for(let k=Math.floor(old/SL)+1;k<=Math.floor(c.d/SL);k++){const q=C.segs[mod(k,C.N)];if(!low)continue;
@@ -458,7 +491,7 @@ const ai=(c,dt)=>{
   c.v+=clamp(top-c.v,-c.vm*(c.spin?1.6:.7)*dt,c.vm/(c.boost>0?1.6:4)*dt);
   if(c.air<.12)c.x+=clamp(clamp(tx,-.8,.8)-c.x,-.75*dt,.75*dt)*Math.min(1,c.v/c.vm*4);
   if(Math.random()<dt*.22)c.lane=((Math.random()*3|0)-1)*.6;
-  c.d+=c.v*dt;common(c,dt,old);
+  wait(c,dt);c.d+=c.v*dt;common(c,dt,old);
   if(c!=P&&c.item&&mode=='race'&&(c.use-=dt)<=0){useItem(c);c.use=1.2+Math.random()*2}};
 
 const step=dt=>{
@@ -476,7 +509,7 @@ const step=dt=>{
     if(key.b&&!fl)P.v-=P.vm*.85*dt;else if(P.v<top)P.v+=P.vm*PV.acc/(P.boost>0?1.5:4)*dt;
     if(P.v>top)P.v-=P.vm*(P.spin?1.6:.45)*dt;
     if(off&&P.v>P.vm*PV.off){P.v-=P.vm*.9*dt;if(Math.random()<.5)spark(C.gr[1],1)}
-    P.v=Math.max(0,P.v);P.x=clamp(P.x,-2.4,2.4);P.d+=P.v*dt;
+    P.v=Math.max(0,P.v);wait(P,dt);P.x=clamp(P.x,-2.4,2.4);P.d+=P.v*dt;
     if(P.use>0&&(P.use-=dt)<=0){P.item=roll(order().indexOf(P)+1,0);beep(1500,.15)}
     common(P,dt,old);
     if(off&&!P.hit)for(let k=Math.floor(old/SL)+1;k<=Math.floor(P.d/SL)&&!P.hit;k++)for(const[n,x]of C.segs[mod(k,C.N)].s){const a=S[n];if(a.s&&Math.abs(x-P.x)<a.w/RW/2*a.s*2+wid(P)*.6){P.v*=.25;P.hit=.9;P.x+=P.x>0?-.45:.45;shake=.4;spark('#ffffff',10);thud();break}}
@@ -494,6 +527,7 @@ const step=dt=>{
   for(const c of cars)if(c!=P){ai(c,dt);if(mode=='race'&&!c.f&&c.d>=LAPS*C.L)c.f=clock}
   for(const b of nanas)b.t-=dt;nanas=nanas.filter(b=>!b.dead).slice(-24);
   for(const o of shots){const t=cars[o.to];o.t-=dt;o.d+=o.v*dt;o.x+=(t.x-o.x)*Math.min(1,dt*4);if((o.dir>0?o.d>t.d-250:o.d<t.d+250)){strike(t,'wet');if(o.own==0&&t.wet>0){say('命中！',.8);beep(1100,.2)}o.t=0}}shots=shots.filter(o=>o.t>0);
+  ring();
   bgx+=segAt(P.d).curve*(P.d-old)/SL*.55;
   P.cam+=(lerp(P.g,P.y,.6)-P.cam)*Math.min(1,dt*15);
   P.pit+=((ground(P.d+2600)-P.g)/2600-P.pit)*Math.min(1,dt*3.5);
@@ -501,7 +535,7 @@ const step=dt=>{
   shake=Math.max(0,shake-dt);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=7*dt;p.l-=dt}parts=parts.filter(p=>p.l>0)};
 
-const bkey=()=>[store.course,store.diff,store.veh].join('-');
+const bkey=()=>[store.course,store.diff,store.veh,'x'].join('-');
 const finish=()=>{
   mode='done';const o=order(),r=o.indexOf(P)+1,k=bkey(),b=store.best[k],nw=!b||P.f<b;
   P.vm*=.8;if(nw){store.best[k]=P.f;save()}
@@ -533,6 +567,11 @@ const drawCar=(c,x,y,sc,clip,a)=>{const V=VEH[c.veh],k=3.3*c.sz*sc,w=V.w*k,h=V.h
     if(c.wet>0)for(let i=0;i<5;i++){const t=(anim*1.6+i*.2)%1;ball(g,'#3fb1ff',x+(i-2)*w*.19,by-h*(.85-t*.8),6*k,10*k)}}};
 const one=(o,s,a)=>{const t=mod(o.d,SL)/SL,qq=lerp(s.q,s.q2,t),x=lerp(s.X,s.X2,t)+o.x*RW*qq,y=lerp(s.Y,s.Y2,t);
   if(o.vm)drawCar(o,x,y,qq,s.clip,a);else if(o.to!=null){if(y<=s.clip+2)ball(g,'#0004',x,y,190*qq,40*qq);spr(IT.water.c,x,y-(180+Math.abs(Math.sin(anim*9))*160)*qq,430*qq,s.clip,a)}else spr(IT.banana.c,x,y+20*qq,400*qq,s.clip,a)};
+const train=(s,a)=>{const X=cross();if(X.tr==null||s.Y>s.clip+4||s.z<pZ*.3)return;const w=4200*s.q;
+  for(let i=0;i<5;i++){const x=X.tr-2100-i*4200,f=clamp((13500-Math.abs(x))/2500,0,1);if(f>0)spr(C.train[i==0?1:i==4?2:0],s.X+x*s.q,s.Y,w+1,H*3,a*f)}};
+const bars=(s,a)=>{const X=cross(),q=s.q,k=X.st?1+(Math.floor(X.t/.36)%2):0;if(s.Y>s.clip+4)return;
+  for(const o of[-1,1]){const x=s.X+o*1.3*RW*q,y=s.Y,L=1.26*RW*q,an=(1-X.bar)*1.35;spr(xpost[k],x,y,620*q,s.clip,a);
+    g.save();g.globalAlpha=a;g.translate(x,y-330*q);g.scale(-o,1);g.rotate(-an);const h=Math.max(2,64*q);for(let i=0;i<9;i++){g.fillStyle=i%2?'#14161c':'#ffd400';g.fillRect(L*i/9,-h/2,L/9+1,h)}ball(g,'#ff3b30',L*.97,0,h*.6);g.restore()}};
 const draw=()=>{
   const T=C.T,cam=P.d-pZ,cm=mod(cam,C.L),b=Math.floor(cm/SL)%C.N,bp=(cm%SL)/SL,pp=mod(P.d,SL)/SL,cy=camH+P.cam,cx=P.x*RW*.8;
   U=U0*(1+(calm?0:punch*.09));hz=Math.round(HZ+clamp(P.pit*.55,-.2,.2)*U);
@@ -551,19 +590,23 @@ const draw=()=>{
     x+=dx;dx+=s.curve*CV;
     if(Y2>=maxy||Y2>=Y1)continue;
     const f=Math.min(FOGN,Math.floor(Math.pow(n/DRAW,1.7)*FOGN*1.05)),al=(s.i/4|0)%2,w1=RW*q1,w2=RW*q2;
-    g.fillStyle=T.gr[al][f];g.fillRect(-20,Y2,W+40,Math.min(Y1,maxy)-Y2);
-    if(T.sea){const e1=X1-w1*2.7,e2=X2-w2*2.7;poly(g,T.foam[f],-20,Y1,e1+w1*.1,Y1,e2+w2*.1,Y2,-20,Y2);poly(g,T.sea[al][f],-20,Y1,e1,Y1,e2,Y2,-20,Y2)}
+    g.fillStyle=s.x>2?mix('#8d8078',C.fog,f/FOGN):T.gr[al][f];g.fillRect(-20,Y2,W+40,Math.min(Y1,maxy)-Y2);
+    if(T.sea&&!(s.x>2)){const e1=X1-w1*2.7,e2=X2-w2*2.7;poly(g,T.foam[f],-20,Y1,e1+w1*.1,Y1,e2+w2*.1,Y2,-20,Y2);poly(g,T.sea[al][f],-20,Y1,e1,Y1,e2,Y2,-20,Y2)}
     quad(T.rum[al][f],X1,Y1,w1*1.12,X2,Y2,w2*1.12);
     quad(s.r==1?T.ramp[(s.i/2|0)%2][f]:T.road[al][f],X1,Y1,w1,X2,Y2,w2);
     if(s.i<3){for(let i=0;i<12;i++)if((i+s.i)%2){const a=-1+i/6,e=a+1/6;poly(g,'#ffffff',X1+w1*a,Y1,X1+w1*e,Y1,X2+w2*e,Y2,X2+w2*a,Y2)}}
-    else if(al&&!s.r)for(const o of[-1/3,1/3])quad(T.lane[f],X1+w1*o,Y1,w1*.012,X2+w2*o,Y2,w2*.012);
+    else if(s.x==1)quad('#ffffff',X1,Y1,w1*.94,X2,Y2,w2*.94);
+    else if(al&&!s.r&&!s.x)for(const o of[-1/3,1/3])quad(T.lane[f],X1+w1*o,Y1,w1*.012,X2+w2*o,Y2,w2*.012);
     if(s.p!=null){quad(T.dash[0][f],X1+w1*s.p,Y1,w1*.27,X2+w2*s.p,Y2,w2*.27);const m=.13;for(const o of[-1,1])poly(g,T.dash[1][f],X1+w1*(s.p+o*.24),Y1,X1+w1*(s.p+o*.12),Y1,X2+w2*s.p,Y2,X2+w2*(s.p+o*m),Y2)}
     for(const o of[-.94,.94])quad(T.lane[f],X1+w1*o,Y1,w1*.012,X2+w2*o,Y2,w2*.012);
+    if(s.x>2){quad(mix('#a77b52',C.fog,f/FOGN),X1,Y1,w1*1.12,X2,Y2,w2*1.12);if(s.x==4||s.x==6){const h=Math.max(1,(Y1-Y2)*.26);g.fillStyle='#4a4e59';g.fillRect(-20,Y2,W+40,h+1);g.fillStyle='#dfe4ea';g.fillRect(-20,Y2,W+40,Math.max(1,h*.6))}}
     maxy=Math.min(maxy,Y2)}
   const by=new Map();for(const c of[...nanas,...shots,...cars])if(c!=P){const i=Math.floor(mod(c.d,C.L)/SL)%C.N;by.has(i)?by.get(i).push(c):by.set(i,[c])}
   const pi=Math.floor(pn);
   for(let n=DRAW-1;n>=0;n--){const s=C.segs[(b+n)%C.N],a=clamp((DRAW-n)/40,0,1);
+    if(s.x==5)train(s,a);
     if(s.z>pZ*.45){
+      if(s.x==2)bars(s,a);
       for(const[k,o]of s.s)spr(S[k].c,s.X+o*RW*s.q,s.Y,S[k].w*s.q,s.clip,a);
       if(s.g)for(let i=0;i<4;i++)if(s.g[i]<=anim)spr(S.gift.c,s.X+(-.75+i*.5)*RW*s.q,s.Y-(40+Math.sin(anim*4+i)*30)*s.q,S.gift.w*s.q,s.clip,a);
       const l=by.get(s.i);if(l){l.sort((a,b)=>mod(b.d,SL)-mod(a.d,SL));for(const c of l){if(n==pi&&mod(c.d,SL)<pp*SL)continue;one(c,s,a)}}}
@@ -648,7 +691,7 @@ if(hot&&hot.snapshot)hot.snapshot(()=>['race','count','paused'].includes(mode)?{
 if(hot&&hot.ready)hot.ready(begin);else begin(hot&&hot.data);
 }
 </script>
-<script>window.APP_VERSION="2026.12.23-c8252"</script>
+<script>window.APP_VERSION="2026.12.29-bfa33"</script>
 <script src="pwa.js"></script>
 </body>
 </html>
